@@ -1,0 +1,14 @@
+{
+  "name": "mcp-platform-root",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm -C web/admin-web dev",
+    "build": "pnpm -C web/admin-web build",
+    "preview": "pnpm -C web/admin-web preview",
+    "web:install": "pnpm -C web/admin-web install",
+    "web:dev": "pnpm -C web/admin-web dev",
+    "web:build": "pnpm -C web/admin-web build",
+    "web:preview": "pnpm -C web/admin-web preview"
+  }
+}

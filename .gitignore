@@ -1,0 +1,87 @@
+# Local logs and runtime files
+*.log
+日志.txt
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+config.toml
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.code-workspace
+
+# Archives and extracted SDK/vendor packages
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+oceanengine-1.34.1/
+
+# API documents and non-code documents
+API文档归档/
+巨量引擎-巨量千川-全部接口/
+巨量引擎-巨量营销-全部接口/
+docs/
+plans/
+*.md
+!README.md
+
+# Local assistant/workspace metadata
+.roo/
+
+# Frontend reference material not needed for deployment
+前端参照/
+
+# Node.js dependencies and build output
+node_modules/
+.pnpm-store/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+dist/
+build/
+coverage/
+web/**/node_modules/
+web/**/dist/
+web/**/build/
+
+# Go build and test output
+*.exe
+*.test
+*.prof
+*.out
+bin/
+coverage.out
+
+# Database runtime data, keep schema/init SQL under deploy
+mysql-data/
+postgres-data/
+redis-data/
+clickhouse-data/
+deploy/**/data/
+deploy/**/*.dump
+deploy/**/*.sql.gz
+
+# Keep database initialization scripts tracked
+!deploy/
+!deploy/mysql/
+!deploy/mysql/*.sql
+!deploy/clickhouse/
+!deploy/clickhouse/*.sql

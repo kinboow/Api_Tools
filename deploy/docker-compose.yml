@@ -1,0 +1,84 @@
+services:
+  gateway:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.gateway
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      clickhouse:
+        condition: service_started
+    environment:
+      HTTP_ADDR: ":8080"
+      ADMIN_API_KEY: "admin-secret"
+      MCP_API_KEY: "mcp-secret"
+      REQUIRE_ADMIN_AUTH: "true"
+      REQUIRE_MCP_AUTH: "true"
+      UPSTREAM_TIMEOUT: "30s"
+      STORE_DRIVER: "mysql"
+      MYSQL_DSN: "mcp:mcp_password@tcp(mysql:3306)/mcp_platform?parseTime=true&charset=utf8mb4&loc=Local"
+      MYSQL_AUTO_MIGRATE: "true"
+      REDIS_ADDR: "redis:6379"
+      REDIS_PASSWORD: ""
+      REDIS_DB: "0"
+      CLICKHOUSE_DSN: "http://clickhouse:8123?database=mcp_logs"
+    ports:
+      - "8080:8080"
+
+  mock-mcp:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.mock-mcp
+    environment:
+      MOCK_MCP_ADDR: ":18080"
+    ports:
+      - "18080:18080"
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: "root_password"
+      MYSQL_DATABASE: "mcp_platform"
+      MYSQL_USER: "mcp"
+      MYSQL_PASSWORD: "mcp_password"
+    command:
+      - "--character-set-server=utf8mb4"
+      - "--collation-server=utf8mb4_unicode_ci"
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.2-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    environment:
+      CLICKHOUSE_DB: "mcp_logs"
+      CLICKHOUSE_USER: "default"
+      CLICKHOUSE_PASSWORD: ""
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./clickhouse:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  mysql_data:
+  redis_data:
+  clickhouse_data:
